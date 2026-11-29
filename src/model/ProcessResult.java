@@ -1,7 +1,7 @@
 package model;
 
 /** Per-process output row: the inputs plus the computed times. */
-public final class ProcessResult {
+public class ProcessResult {
     private final int pid;
     private final int arrival;
     private final int burst;

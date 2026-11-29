@@ -5,11 +5,6 @@ import model.Process;
 import model.ProcessResult;
 import scheduler.CpuMetrics;
 
-/**
- * Plain-Java test harness (no JUnit). Run from the project root:
- *   javac -d out $(find src test -name "*.java") && java -cp out TestRunner
- * Scheduler owners add their cases below the CpuMetrics checks.
- */
 public class TestRunner {
     private static int passed = 0, failed = 0;
 
@@ -17,16 +12,21 @@ public class TestRunner {
         testMetricsWithIdle();
         testMetricsPreempted();
         System.out.println("\n" + passed + " passed, " + failed + " failed");
-        if (failed > 0) System.exit(1);
+        if (failed > 0)
+            System.exit(1);
     }
 
-    // ---- helpers ----
     static void check(String name, boolean ok) {
         System.out.println((ok ? "PASS  " : "FAIL  ") + name);
-        if (ok) passed++; else failed++;
+        if (ok)
+            passed++;
+        else
+            failed++;
     }
 
-    static boolean close(double a, double b) { return Math.abs(a - b) < 1e-9; }
+    static boolean close(double a, double b) {
+        return Math.abs(a - b) < 1e-9;
+    }
 
     // ---- CpuMetrics ----
     /** Idle at start: P1 arrives at 2 (burst 3), P2 arrives at 3 (burst 2). */

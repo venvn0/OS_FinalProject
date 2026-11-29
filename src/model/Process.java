@@ -6,7 +6,7 @@ package model;
  * Note: this class intentionally shares its name with java.lang.Process;
  * inside this project the explicit import of model.Process wins.
  */
-public final class Process {
+public class Process {
     private final int pid;
     private final int arrival;
     private final int burst;
