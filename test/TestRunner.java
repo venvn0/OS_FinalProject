@@ -1,9 +1,13 @@
+import java.util.Arrays;
 import java.util.List;
 import model.CpuResult;
+import model.Direction;
+import model.DiskResult;
 import model.GanttBlock;
 import model.Process;
 import model.ProcessResult;
 import scheduler.CpuMetrics;
+import scheduler.disk.LookScheduler;
 
 public class TestRunner {
     private static int passed = 0, failed = 0;
@@ -11,6 +15,7 @@ public class TestRunner {
     public static void main(String[] args) {
         testMetricsWithIdle();
         testMetricsPreempted();
+        testLook();
         System.out.println("\n" + passed + " passed, " + failed + " failed");
         if (failed > 0)
             System.exit(1);
@@ -56,5 +61,64 @@ public class TestRunner {
         check("metrics/preempt: P1 waiting 2", p1.getWaiting() == 2);
         check("metrics/preempt: P1 response 0", p1.getResponse() == 0);
         check("metrics/preempt: utilization 100", close(r.getUtilization(), 100.0));
+    }
+
+    // ---- LOOK (R Villanueva) ----
+    static void testLook() {
+        // Textbook queue, head 53.
+        int[] book = {98, 183, 37, 122, 14, 124, 65, 67};
+        checkLook("look/textbook UP", book, 53, Direction.UP,
+                new int[] {65, 67, 98, 122, 124, 183, 37, 14}, 299);
+        checkLook("look/textbook DOWN", book, 53, Direction.DOWN,
+                new int[] {37, 14, 65, 67, 98, 122, 124, 183}, 208);
+        // Head at the disk edges.
+        checkLook("look/head at 0", new int[] {50, 20, 0}, 0, Direction.DOWN,
+                new int[] {0, 20, 50}, 50);
+        checkLook("look/head at N-1", new int[] {199, 100, 150}, 199, Direction.UP,
+                new int[] {199, 150, 100}, 99);
+        // Duplicates are served back to back with 0 movement.
+        checkLook("look/duplicates", new int[] {70, 30, 70}, 50, Direction.UP,
+                new int[] {70, 70, 30}, 60);
+        // Request equal to the head is served first with 0 movement.
+        checkLook("look/request equals head", new int[] {80, 50, 20}, 50, Direction.DOWN,
+                new int[] {50, 20, 80}, 90);
+        // No requests in the starting direction: turn around immediately.
+        checkLook("look/none above, UP", new int[] {40, 10, 70}, 100, Direction.UP,
+                new int[] {70, 40, 10}, 90);
+        checkLook("look/none below, DOWN", new int[] {150, 120, 180}, 100, Direction.DOWN,
+                new int[] {120, 150, 180}, 80);
+        // 20 requests: 0, 10, ..., 190 in scrambled order. Head 95 going UP
+        // serves 100..190, then 90..0. Total = (190 - 95) + (190 - 0) = 285.
+        int[] twenty = {130, 0, 70, 190, 40, 110, 10, 160, 90, 20,
+                        180, 50, 100, 30, 150, 60, 170, 80, 120, 140};
+        checkLook("look/20 requests", twenty, 95, Direction.UP,
+                new int[] {100, 110, 120, 130, 140, 150, 160, 170, 180, 190,
+                           90, 80, 70, 60, 50, 40, 30, 20, 10, 0}, 285);
+    }
+
+    /** Runs LOOK on disk size 200 and checks sequence, every movement, total and average. */
+    static void checkLook(String name, int[] requests, int head, Direction dir,
+                          int[] expectedSeq, int expectedTotal) {
+        int[] before = requests.clone();
+        DiskResult r = new LookScheduler().schedule(requests, head, 200, dir);
+
+        // Expected movements worked out from the expected sequence.
+        int[] expectedMoves = new int[expectedSeq.length];
+        int pos = head;
+        for (int i = 0; i < expectedSeq.length; i++) {
+            expectedMoves[i] = Math.abs(pos - expectedSeq[i]);
+            pos = expectedSeq[i];
+        }
+
+        boolean ok = Arrays.equals(r.getSequence(), expectedSeq)
+                && Arrays.equals(r.getMovements(), expectedMoves)
+                && r.getTotalMovement() == expectedTotal
+                && close(r.getAverageSeek(), (double) expectedTotal / expectedSeq.length)
+                && Arrays.equals(requests, before); // input must not be modified
+        check(name + " (total " + expectedTotal + ")", ok);
+        if (!ok) {
+            System.out.println("      got " + Arrays.toString(r.getSequence())
+                    + " total " + r.getTotalMovement());
+        }
     }
 }
