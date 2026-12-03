@@ -1,8 +1,8 @@
 package app;
 
+import escototo.MainMenu;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-import escototo.MainMenu;
 
 /**
  * Program entry point. Opens the main menu.
