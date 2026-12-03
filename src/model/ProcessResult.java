@@ -1,15 +1,14 @@
 package model;
 
-/** Per-process output row: the inputs plus the computed times. */
 public class ProcessResult {
     private final int pid;
     private final int arrival;
     private final int burst;
     private final int priority;
     private final int completion;
-    private final int turnaround; // completion - arrival
-    private final int waiting;    // turnaround - burst
-    private final int response;   // first CPU time - arrival
+    private final int turnaround;
+    private final int waiting;
+    private final int response;
 
     public ProcessResult(int pid, int arrival, int burst, int priority,
                          int completion, int turnaround, int waiting, int response) {

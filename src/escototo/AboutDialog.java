@@ -9,16 +9,11 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-/**
- * Shows the group number and each member with the algorithm they built.
- * Owner: Escototo
- */
 public class AboutDialog extends JDialog {
 
     public AboutDialog(JFrame owner) {
-        super(owner, "About", true); // true = modal: blocks the menu until closed
+        super(owner, "About", true);
 
-        // JLabel understands simple HTML, which gives us a table without extra code.
         JLabel text = new JLabel("<html>"
                 + "<h2>CPU and Disk Scheduling Simulator</h2>"
                 + "<p>ICS26012 &ndash; <b>Group 04</b></p><br>"

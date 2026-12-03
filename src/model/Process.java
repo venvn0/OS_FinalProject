@@ -1,16 +1,10 @@
 package model;
 
-/**
- * One process given to a CPU scheduler. Immutable, so schedulers cannot
- * accidentally change the input.
- * Note: this class intentionally shares its name with java.lang.Process;
- * inside this project the explicit import of model.Process wins.
- */
 public class Process {
     private final int pid;
     private final int arrival;
     private final int burst;
-    private final int priority; // lower number = higher priority; ignored by FCFS
+    private final int priority;
 
     public Process(int pid, int arrival, int burst, int priority) {
         this.pid = pid;
@@ -19,7 +13,6 @@ public class Process {
         this.priority = priority;
     }
 
-    /** Convenience constructor for algorithms without priority. */
     public Process(int pid, int arrival, int burst) {
         this(pid, arrival, burst, 0);
     }

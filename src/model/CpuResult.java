@@ -2,16 +2,15 @@ package model;
 
 import java.util.List;
 
-/** Everything a CPU scheduler returns: the Gantt chart, one row per process, and summary numbers. */
 public class CpuResult {
     private final List<GanttBlock> gantt;
     private final List<ProcessResult> processes;
     private final double avgWaiting;
     private final double avgTurnaround;
     private final double avgResponse;
-    private final double utilization; // percent, 0 to 100
-    private final double throughput;  // processes per time unit
-    private final int totalTime;      // from time 0 to the last completion
+    private final double utilization;
+    private final double throughput;
+    private final int totalTime;
 
     public CpuResult(List<GanttBlock> gantt, List<ProcessResult> processes,
                      double avgWaiting, double avgTurnaround, double avgResponse,

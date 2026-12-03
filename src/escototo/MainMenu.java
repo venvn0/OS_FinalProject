@@ -21,16 +21,11 @@ import scheduler.DiskScheduler;
 import vergara.PriorityScheduler;
 import villanueva.FcfsDiskScheduler;
 
-/**
- * The main window. It uses a CardLayout: the "menu" card is always there, and
- * the chosen algorithm screen is swapped in as the "work" card.
- * Owner: Escototo
- */
 public class MainMenu extends JFrame {
 
     private final CardLayout cards = new CardLayout();
     private final JPanel root = new JPanel(cards);
-    private JComponent currentScreen; // the algorithm screen being shown, if any
+    private JComponent currentScreen;
 
     public MainMenu() {
         super("Group 04 - CPU and Disk Scheduling Simulator");
@@ -41,7 +36,7 @@ public class MainMenu extends JFrame {
 
         setMinimumSize(new Dimension(800, 600));
         setSize(1050, 760);
-        setLocationRelativeTo(null); // center on screen
+        setLocationRelativeTo(null);
     }
 
     private JPanel buildMenu() {
@@ -49,7 +44,6 @@ public class MainMenu extends JFrame {
         title.setFont(title.getFont().deriveFont(Font.BOLD, 24f));
         JLabel subtitle = new JLabel("ICS26012 - Group 04", SwingConstants.CENTER);
 
-        // CPU group
         JPanel cpu = new JPanel(new GridLayout(0, 1, 10, 10));
         cpu.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createTitledBorder("CPU Scheduling"),
@@ -57,7 +51,6 @@ public class MainMenu extends JFrame {
         cpu.add(cpuButton(new FcfsCpuScheduler()));
         cpu.add(cpuButton(new PriorityScheduler()));
 
-        // Disk group
         JPanel disk = new JPanel(new GridLayout(0, 1, 10, 10));
         disk.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createTitledBorder("Disk Scheduling"),
@@ -69,7 +62,6 @@ public class MainMenu extends JFrame {
         groups.add(cpu);
         groups.add(disk);
 
-        // Bottom buttons
         JButton about = new JButton("About");
         JButton exit = new JButton("Exit");
         about.addActionListener(e -> new AboutDialog(this).setVisible(true));
@@ -82,7 +74,6 @@ public class MainMenu extends JFrame {
         header.add(title);
         header.add(subtitle);
 
-        // GridBagLayout with no constraints keeps the groups at their natural size, centered.
         JPanel center = new JPanel(new GridBagLayout());
         center.add(groups);
 
@@ -113,7 +104,6 @@ public class MainMenu extends JFrame {
         return b;
     }
 
-    /** Replaces the work card with a new screen and shows it. A new screen starts with empty inputs. */
     private void showScreen(JComponent screen) {
         if (currentScreen != null) {
             root.remove(currentScreen);

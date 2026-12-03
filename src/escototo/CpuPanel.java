@@ -26,11 +26,6 @@ import scheduler.CpuScheduler;
 import vergara.InputValidator;
 import vergara.SampleData;
 
-/**
- * Input and output screen shared by both CPU algorithms. The Priority column
- * only appears when the scheduler uses priority.
- * Owner: Escototo
- */
 public class CpuPanel extends JPanel {
 
     private static final int DEFAULT_PROCESSES = 3;
@@ -45,17 +40,12 @@ public class CpuPanel extends JPanel {
     private final DefaultTableModel resultModel;
     private final JTextArea summary = new JTextArea(6, 40);
 
-    /**
-     * @param scheduler the algorithm to run
-     * @param onBack    what to do when "Back to Menu" is pressed
-     */
     public CpuPanel(CpuScheduler scheduler, Runnable onBack) {
         this.scheduler = scheduler;
         this.usesPriority = scheduler.usesPriority();
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // ---------- Top: title and buttons ----------
         JLabel title = new JLabel("CPU Scheduling: " + scheduler.name());
         title.setFont(title.getFont().deriveFont(Font.BOLD, 18f));
 
@@ -85,7 +75,6 @@ public class CpuPanel extends JPanel {
         top.add(controls, BorderLayout.CENTER);
         add(top, BorderLayout.NORTH);
 
-        // ---------- Input table ----------
         List<String> inputColumns = new ArrayList<>(List.of("PID", "Arrival Time", "Burst Time"));
         if (usesPriority) {
             inputColumns.add("Priority (lower = higher)");
@@ -93,12 +82,10 @@ public class CpuPanel extends JPanel {
         inputModel = new DefaultTableModel(inputColumns.toArray(), 0);
         inputTable = new JTable(inputModel);
         inputTable.setRowHeight(22);
-        // Save a half-typed cell when the user clicks a button instead of pressing Enter.
         inputTable.putClientProperty("terminateEditOnFocusLost", Boolean.TRUE);
         JScrollPane inputScroll = new JScrollPane(inputTable);
         inputScroll.setBorder(BorderFactory.createTitledBorder("Processes (click a cell to edit)"));
 
-        // ---------- Outputs ----------
         JScrollPane ganttScroll = new JScrollPane(gantt,
                 JScrollPane.VERTICAL_SCROLLBAR_NEVER, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         ganttScroll.setBorder(BorderFactory.createTitledBorder("Gantt Chart"));
@@ -112,7 +99,7 @@ public class CpuPanel extends JPanel {
         resultModel = new DefaultTableModel(resultColumns.toArray(), 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // results are read-only
+                return false;
             }
         };
         JTable resultTable = new JTable(resultModel);
@@ -136,7 +123,6 @@ public class CpuPanel extends JPanel {
         resizeTable(DEFAULT_PROCESSES);
     }
 
-    /** Adds or removes rows so the table has exactly n rows. New rows get the next PID. */
     private void resizeTable(int n) {
         stopEditing();
         while (inputModel.getRowCount() < n) {
@@ -150,7 +136,6 @@ public class CpuPanel extends JPanel {
         }
     }
 
-    /** Validates the table, runs the algorithm and shows the results. */
     private void run() {
         stopEditing();
         try {
@@ -160,13 +145,11 @@ public class CpuPanel extends JPanel {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Invalid input",
                     JOptionPane.WARNING_MESSAGE);
         } catch (RuntimeException e) {
-            // Should never happen, but the program must not crash.
             JOptionPane.showMessageDialog(this, "Unexpected error: " + e.getMessage(), "Error",
                     JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    /** Copies the table cells into a String[][] for InputValidator. */
     private String[][] readTable() {
         String[][] rows = new String[inputModel.getRowCount()][inputModel.getColumnCount()];
         for (int r = 0; r < rows.length; r++) {
@@ -195,7 +178,6 @@ public class CpuPanel extends JPanel {
             sumResponse += p.getResponse();
         }
 
-        // Busy time = total time minus the IDLE blocks.
         int idle = 0;
         for (GanttBlock b : result.getGantt()) {
             if (b.isIdle()) {
@@ -205,7 +187,6 @@ public class CpuPanel extends JPanel {
         int n = result.getProcesses().size();
         int total = result.getTotalTime();
 
-        // Show the working (e.g. "68 / 5") so results are easy to check against an answer key.
         summary.setText(String.format(
                 "Average waiting time    = %d / %d = %.2f%n"
               + "Average turnaround time = %d / %d = %.2f%n"
@@ -223,7 +204,7 @@ public class CpuPanel extends JPanel {
     private void loadSample() {
         stopEditing();
         String[][] rows = SampleData.cpuRows(usesPriority);
-        countSpinner.setValue(rows.length); // also resizes the table
+        countSpinner.setValue(rows.length);
         resizeTable(rows.length);
         for (int r = 0; r < rows.length; r++) {
             for (int c = 0; c < rows[r].length; c++) {
@@ -235,9 +216,9 @@ public class CpuPanel extends JPanel {
 
     private void reset() {
         stopEditing();
-        inputModel.setRowCount(0);           // empty the table...
+        inputModel.setRowCount(0);
         countSpinner.setValue(DEFAULT_PROCESSES);
-        resizeTable(DEFAULT_PROCESSES);      // ...and refill it with blank rows
+        resizeTable(DEFAULT_PROCESSES);
         clearOutput();
     }
 
@@ -247,7 +228,6 @@ public class CpuPanel extends JPanel {
         summary.setText("");
     }
 
-    /** Finishes any cell the user is still typing in, so its value is saved. */
     private void stopEditing() {
         if (inputTable != null && inputTable.isEditing()) {
             inputTable.getCellEditor().stopCellEditing();

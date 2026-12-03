@@ -1,6 +1,5 @@
 package model;
 
-/** One bar of the Gantt chart: a PID (as text) or "IDLE", from start to end. */
 public class GanttBlock {
     public static final String IDLE = "IDLE";
 

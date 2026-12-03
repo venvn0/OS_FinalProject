@@ -23,11 +23,6 @@ import scheduler.DiskScheduler;
 import vergara.InputValidator;
 import vergara.SampleData;
 
-/**
- * Input and output screen shared by both disk algorithms. The direction
- * selector only appears when the scheduler uses a direction (LOOK).
- * Owner: De Guzman
- */
 public class DiskPanel extends JPanel {
 
     private static final String DEFAULT_SIZE = "200";
@@ -43,16 +38,11 @@ public class DiskPanel extends JPanel {
     private final DefaultTableModel stepModel;
     private final HeadPathPanel headPath = new HeadPathPanel();
 
-    /**
-     * @param scheduler the algorithm to run
-     * @param onBack    what to do when "Back to Menu" is pressed
-     */
     public DiskPanel(DiskScheduler scheduler, Runnable onBack) {
         this.scheduler = scheduler;
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // ---------- Top: title, inputs and buttons ----------
         JLabel title = new JLabel("Disk Scheduling: " + scheduler.name());
         title.setFont(title.getFont().deriveFont(Font.BOLD, 18f));
 
@@ -91,7 +81,6 @@ public class DiskPanel extends JPanel {
         top.add(row3);
         add(top, BorderLayout.NORTH);
 
-        // ---------- Left: summary + steps table ----------
         summary.setEditable(false);
         summary.setLineWrap(true);
         summary.setWrapStyleWord(true);
@@ -112,7 +101,6 @@ public class DiskPanel extends JPanel {
         left.add(summaryScroll, BorderLayout.NORTH);
         left.add(stepScroll, BorderLayout.CENTER);
 
-        // ---------- Right: head movement graph ----------
         JScrollPane graphScroll = new JScrollPane(headPath);
         graphScroll.setBorder(BorderFactory.createTitledBorder("Head Movement"));
 
@@ -124,10 +112,8 @@ public class DiskPanel extends JPanel {
         directionBox.setSelectedItem(Direction.UP);
     }
 
-    /** Validates the inputs, runs the algorithm and shows the results. */
     private void run() {
         try {
-            // N first, because the head and requests are checked against it.
             int diskSize = InputValidator.parseDiskSize(sizeField.getText());
             int head = InputValidator.parseHead(headField.getText(), diskSize);
             int[] requests = InputValidator.parseRequests(requestsField.getText(), diskSize);
@@ -138,7 +124,6 @@ public class DiskPanel extends JPanel {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Invalid input",
                     JOptionPane.WARNING_MESSAGE);
         } catch (RuntimeException e) {
-            // Should never happen, but the program must not crash.
             JOptionPane.showMessageDialog(this, "Unexpected error: " + e.getMessage(), "Error",
                     JOptionPane.ERROR_MESSAGE);
         }
@@ -148,7 +133,6 @@ public class DiskPanel extends JPanel {
         int[] seq = result.getSequence();
         int[] moves = result.getMovements();
 
-        // Steps table: where the head came from, where it went, and how far.
         stepModel.setRowCount(0);
         int from = result.getInitialHead();
         StringBuilder order = new StringBuilder().append(from);
