@@ -3,20 +3,22 @@ package escototo;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Font;
+import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
-import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.SwingConstants;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import model.CpuResult;
 import model.GanttBlock;
@@ -44,10 +46,9 @@ public class CpuPanel extends JPanel {
         this.scheduler = scheduler;
         this.usesPriority = scheduler.usesPriority();
         setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
 
-        JLabel title = new JLabel("CPU Scheduling: " + scheduler.name());
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 18f));
+        JLabel title = new JLabel("CPU Scheduling: " + scheduler.name(), SwingConstants.CENTER);
 
         countSpinner = new JSpinner(new SpinnerNumberModel(DEFAULT_PROCESSES,
                 InputValidator.MIN_PROCESSES, InputValidator.MAX_PROCESSES, 1));
@@ -62,7 +63,7 @@ public class CpuPanel extends JPanel {
         reset.addActionListener(e -> reset());
         back.addActionListener(e -> onBack.run());
 
-        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.CENTER));
         controls.add(new JLabel("Number of processes:"));
         controls.add(countSpinner);
         controls.add(run);
@@ -82,14 +83,13 @@ public class CpuPanel extends JPanel {
         inputModel = new DefaultTableModel(inputColumns.toArray(), 0);
         inputTable = new JTable(inputModel);
         inputTable.setRowHeight(22);
+        centerCells(inputTable);
         inputTable.putClientProperty("terminateEditOnFocusLost", Boolean.TRUE);
         JScrollPane inputScroll = new JScrollPane(inputTable);
-        inputScroll.setBorder(BorderFactory.createTitledBorder("Processes (click a cell to edit)"));
 
         JScrollPane ganttScroll = new JScrollPane(gantt,
                 JScrollPane.VERTICAL_SCROLLBAR_NEVER, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        ganttScroll.setBorder(BorderFactory.createTitledBorder("Gantt Chart"));
-        ganttScroll.setPreferredSize(new Dimension(600, 125));
+        ganttScroll.setPreferredSize(new Dimension(600, 100));
 
         List<String> resultColumns = new ArrayList<>(List.of("PID", "Arrival", "Burst"));
         if (usesPriority) {
@@ -103,24 +103,33 @@ public class CpuPanel extends JPanel {
             }
         };
         JTable resultTable = new JTable(resultModel);
+        centerCells(resultTable);
         JScrollPane resultScroll = new JScrollPane(resultTable);
-        resultScroll.setBorder(BorderFactory.createTitledBorder("Results"));
 
         summary.setEditable(false);
-        summary.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
         JScrollPane summaryScroll = new JScrollPane(summary);
-        summaryScroll.setBorder(BorderFactory.createTitledBorder("Summary"));
 
-        JPanel output = new JPanel(new BorderLayout(5, 5));
-        output.add(ganttScroll, BorderLayout.NORTH);
-        output.add(resultScroll, BorderLayout.CENTER);
-        output.add(summaryScroll, BorderLayout.SOUTH);
-
-        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, inputScroll, output);
-        split.setResizeWeight(0.35);
-        add(split, BorderLayout.CENTER);
+        JPanel center = new JPanel(new GridLayout(0, 1, 5, 5));
+        center.add(section("Processes (click a cell to edit)", inputScroll));
+        center.add(section("Gantt Chart", ganttScroll));
+        center.add(section("Results", resultScroll));
+        center.add(section("Summary", summaryScroll));
+        add(center, BorderLayout.CENTER);
 
         resizeTable(DEFAULT_PROCESSES);
+    }
+
+    private static void centerCells(JTable table) {
+        DefaultTableCellRenderer r = new DefaultTableCellRenderer();
+        r.setHorizontalAlignment(SwingConstants.CENTER);
+        table.setDefaultRenderer(Object.class, r);
+    }
+
+    private static JPanel section(String name, JComponent content) {
+        JPanel p = new JPanel(new BorderLayout());
+        p.add(new JLabel(name, SwingConstants.CENTER), BorderLayout.NORTH);
+        p.add(content, BorderLayout.CENTER);
+        return p;
     }
 
     private void resizeTable(int n) {
