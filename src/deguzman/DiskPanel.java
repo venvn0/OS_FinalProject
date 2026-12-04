@@ -1,21 +1,21 @@
 package deguzman;
 
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.SwingConstants;
 import javax.swing.JTextField;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import model.Direction;
 import model.DiskResult;
@@ -41,16 +41,15 @@ public class DiskPanel extends JPanel {
     public DiskPanel(DiskScheduler scheduler, Runnable onBack) {
         this.scheduler = scheduler;
         setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
 
-        JLabel title = new JLabel("Disk Scheduling: " + scheduler.name());
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 18f));
+        JLabel title = new JLabel("Disk Scheduling: " + scheduler.name(), SwingConstants.CENTER);
 
-        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.CENTER));
         row1.add(new JLabel("Request queue (comma-separated):"));
         row1.add(requestsField);
 
-        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.CENTER));
         row2.add(new JLabel("Initial head position:"));
         row2.add(headField);
         row2.add(new JLabel("   Disk size N (cylinders 0 to N-1):"));
@@ -68,7 +67,7 @@ public class DiskPanel extends JPanel {
         sample.addActionListener(e -> loadSample());
         reset.addActionListener(e -> reset());
         back.addActionListener(e -> onBack.run());
-        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.CENTER));
         row3.add(run);
         row3.add(sample);
         row3.add(reset);
@@ -84,9 +83,7 @@ public class DiskPanel extends JPanel {
         summary.setEditable(false);
         summary.setLineWrap(true);
         summary.setWrapStyleWord(true);
-        summary.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
         JScrollPane summaryScroll = new JScrollPane(summary);
-        summaryScroll.setBorder(BorderFactory.createTitledBorder("Summary"));
 
         stepModel = new DefaultTableModel(new Object[] {"Step", "From", "To", "Movement"}, 0) {
             @Override
@@ -94,22 +91,32 @@ public class DiskPanel extends JPanel {
                 return false;
             }
         };
-        JScrollPane stepScroll = new JScrollPane(new JTable(stepModel));
-        stepScroll.setBorder(BorderFactory.createTitledBorder("Steps"));
-
-        JPanel left = new JPanel(new BorderLayout(5, 5));
-        left.add(summaryScroll, BorderLayout.NORTH);
-        left.add(stepScroll, BorderLayout.CENTER);
+        JTable stepTable = new JTable(stepModel);
+        DefaultTableCellRenderer cell = new DefaultTableCellRenderer();
+        cell.setHorizontalAlignment(SwingConstants.CENTER);
+        stepTable.setDefaultRenderer(Object.class, cell);
+        stepTable.setDefaultRenderer(Integer.class, cell);
+        JScrollPane stepScroll = new JScrollPane(stepTable);
 
         JScrollPane graphScroll = new JScrollPane(headPath);
-        graphScroll.setBorder(BorderFactory.createTitledBorder("Head Movement"));
 
-        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, graphScroll);
-        split.setResizeWeight(0.4);
-        left.setMinimumSize(new Dimension(300, 100));
-        add(split, BorderLayout.CENTER);
+        JPanel left = new JPanel(new GridLayout(2, 1, 5, 5));
+        left.add(section("Summary", summaryScroll));
+        left.add(section("Steps", stepScroll));
+
+        JPanel center = new JPanel(new GridLayout(1, 2, 5, 5));
+        center.add(left);
+        center.add(section("Head Movement", graphScroll));
+        add(center, BorderLayout.CENTER);
 
         directionBox.setSelectedItem(Direction.UP);
+    }
+
+    private static JPanel section(String name, JComponent content) {
+        JPanel p = new JPanel(new BorderLayout());
+        p.add(new JLabel(name, SwingConstants.CENTER), BorderLayout.NORTH);
+        p.add(content, BorderLayout.CENTER);
+        return p;
     }
 
     private void run() {

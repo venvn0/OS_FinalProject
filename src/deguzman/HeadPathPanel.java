@@ -1,12 +1,10 @@
 package deguzman;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Graphics;
-import java.awt.RenderingHints;
 import javax.swing.JPanel;
 import model.DiskResult;
 
@@ -49,7 +47,6 @@ public class HeadPathPanel extends JPanel {
     protected void paintComponent(Graphics g0) {
         super.paintComponent(g0);
         Graphics2D g = (Graphics2D) g0;
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         FontMetrics fm = g.getFontMetrics();
 
         if (result == null) {
@@ -79,13 +76,12 @@ public class HeadPathPanel extends JPanel {
             ys[i + 1] = AXIS_Y + ROW * (i + 2);
         }
 
-        g.setColor(new Color(40, 90, 200));
-        g.setStroke(new BasicStroke(2f));
+        g.setColor(Color.BLACK);
         g.drawPolyline(xs, ys, xs.length);
 
         for (int i = 0; i < xs.length; i++) {
             int cylinder = (i == 0) ? result.getInitialHead() : seq[i - 1];
-            g.setColor(i == 0 ? Color.RED : new Color(40, 90, 200));
+            g.setColor(Color.BLACK);
             g.fillOval(xs[i] - 4, ys[i] - 4, 8, 8);
             g.setColor(Color.BLACK);
             String label = (i == 0) ? cylinder + " (start)" : String.valueOf(cylinder);

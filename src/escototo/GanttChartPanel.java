@@ -5,7 +5,6 @@ import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Graphics;
-import java.awt.RenderingHints;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JPanel;
@@ -43,7 +42,6 @@ public class GanttChartPanel extends JPanel {
     protected void paintComponent(Graphics g0) {
         super.paintComponent(g0);
         Graphics2D g = (Graphics2D) g0;
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         FontMetrics fm = g.getFontMetrics();
 
         if (blocks.isEmpty()) {
@@ -82,16 +80,6 @@ public class GanttChartPanel extends JPanel {
     }
 
     private Color colorFor(GanttBlock b) {
-        if (b.isIdle()) {
-            return new Color(200, 200, 200);
-        }
-        int pid;
-        try {
-            pid = Integer.parseInt(b.getLabel());
-        } catch (NumberFormatException e) {
-            pid = b.getLabel().hashCode();
-        }
-        float hue = (float) ((pid * 0.618033988749895) % 1.0);
-        return Color.getHSBColor(Math.abs(hue), 0.35f, 1.0f);
+        return b.isIdle() ? Color.LIGHT_GRAY : Color.WHITE;
     }
 }

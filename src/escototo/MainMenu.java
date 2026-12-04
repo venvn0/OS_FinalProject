@@ -3,8 +3,6 @@ package escototo;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
@@ -23,6 +21,9 @@ import villanueva.FcfsDiskScheduler;
 
 public class MainMenu extends JFrame {
 
+    private static final Dimension MENU_SIZE = new Dimension(320, 330);
+    private static final Dimension WORK_SIZE = new Dimension(800, 600);
+
     private final CardLayout cards = new CardLayout();
     private final JPanel root = new JPanel(cards);
     private JComponent currentScreen;
@@ -34,41 +35,28 @@ public class MainMenu extends JFrame {
         root.add(buildMenu(), "menu");
         setContentPane(root);
 
-        setMinimumSize(new Dimension(800, 600));
-        setSize(1050, 760);
+        setMinimumSize(new Dimension(300, 300));
+        setSize(MENU_SIZE);
         setLocationRelativeTo(null);
     }
 
     private JPanel buildMenu() {
         JLabel title = new JLabel("CPU and Disk Scheduling Simulator", SwingConstants.CENTER);
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 24f));
         JLabel subtitle = new JLabel("ICS26012 - Group 04", SwingConstants.CENTER);
 
-        JPanel cpu = new JPanel(new GridLayout(0, 1, 10, 10));
-        cpu.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder("CPU Scheduling"),
-                BorderFactory.createEmptyBorder(10, 15, 15, 15)));
+        JPanel cpu = new JPanel(new GridLayout(0, 1, 5, 5));
+        cpu.setBorder(BorderFactory.createTitledBorder("CPU Scheduling"));
         cpu.add(cpuButton(new FcfsCpuScheduler()));
         cpu.add(cpuButton(new PriorityScheduler()));
 
-        JPanel disk = new JPanel(new GridLayout(0, 1, 10, 10));
-        disk.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder("Disk Scheduling"),
-                BorderFactory.createEmptyBorder(10, 15, 15, 15)));
+        JPanel disk = new JPanel(new GridLayout(0, 1, 5, 5));
+        disk.setBorder(BorderFactory.createTitledBorder("Disk Scheduling"));
         disk.add(diskButton(new FcfsDiskScheduler()));
         disk.add(diskButton(new LookScheduler()));
 
-        JPanel groups = new JPanel(new GridLayout(1, 2, 20, 0));
+        JPanel groups = new JPanel(new GridLayout(2, 1, 0, 10));
         groups.add(cpu);
         groups.add(disk);
-
-        JButton about = new JButton("About");
-        JButton exit = new JButton("Exit");
-        about.addActionListener(e -> new AboutDialog(this).setVisible(true));
-        exit.addActionListener(e -> System.exit(0));
-        JPanel bottom = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
-        bottom.add(about);
-        bottom.add(exit);
 
         JPanel header = new JPanel(new GridLayout(2, 1));
         header.add(title);
@@ -77,11 +65,10 @@ public class MainMenu extends JFrame {
         JPanel center = new JPanel(new GridBagLayout());
         center.add(groups);
 
-        JPanel menu = new JPanel(new BorderLayout(0, 30));
-        menu.setBorder(BorderFactory.createEmptyBorder(80, 40, 80, 40));
+        JPanel menu = new JPanel(new BorderLayout(0, 10));
+        menu.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         menu.add(header, BorderLayout.NORTH);
         menu.add(center, BorderLayout.CENTER);
-        menu.add(bottom, BorderLayout.SOUTH);
         return menu;
     }
 
@@ -99,8 +86,7 @@ public class MainMenu extends JFrame {
 
     private JButton menuButton(String text) {
         JButton b = new JButton(text);
-        b.setPreferredSize(new Dimension(260, 50));
-        b.setFont(b.getFont().deriveFont(15f));
+        b.setPreferredSize(new Dimension(220, 30));
         return b;
     }
 
@@ -111,9 +97,13 @@ public class MainMenu extends JFrame {
         currentScreen = screen;
         root.add(screen, "work");
         cards.show(root, "work");
+        setSize(WORK_SIZE);
+        setLocationRelativeTo(null);
     }
 
     private void showMenu() {
         cards.show(root, "menu");
+        setSize(MENU_SIZE);
+        setLocationRelativeTo(null);
     }
 }
