@@ -206,10 +206,11 @@ public class DiskPanel extends JPanel {
     }
 
     private void loadSample() {
-        requestsField.setText(SampleData.DISK_REQUESTS);
-        headField.setText(SampleData.DISK_HEAD);
-        sizeField.setText(SampleData.DISK_SIZE);
-        directionBox.setSelectedItem(SampleData.DISK_DIRECTION);
+        SampleData.DiskSample sample = SampleData.disk();
+        requestsField.setText(sample.requests);
+        headField.setText(sample.head);
+        sizeField.setText(sample.size);
+        directionBox.setSelectedItem(sample.direction);
         clearOutput();
     }
 
