@@ -2,118 +2,149 @@ package escototo;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
 import deguzman.DiskPanel;
 import deguzman.LookScheduler;
-import scheduler.CpuScheduler;
-import scheduler.DiskScheduler;
+import ui.Theme;
 import vergara.PriorityScheduler;
 import villanueva.FcfsDiskScheduler;
 
+/** Main window: dark top bar, and either the dashboard or one simulator screen below it. */
 public class MainMenu extends JFrame {
 
+    private static final String DASHBOARD = "dashboard";
+    private static final String DASHBOARD_TITLE = "Dashboard";
+
     private final CardLayout cards = new CardLayout();
-    private final JPanel root = new JPanel(cards);
-    private JComponent currentScreen;
+    private final JPanel content = new JPanel(cards);
+    private final JLabel pageTitle = Theme.label("", Font.PLAIN, 14f, Color.WHITE);
+    private final JButton back = Theme.button("\u2190  Back", Theme.Kind.DARK);
 
     public MainMenu() {
         super("Group 04 - CPU and Disk Scheduling Simulator");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        root.add(buildMenu(), "menu");
+        // Each screen is built once, so inputs survive going back to the dashboard.
+        content.add(buildDashboard(), DASHBOARD);
+        content.add(new CpuPanel(new FcfsCpuScheduler()), "cpu-fcfs");
+        content.add(new CpuPanel(new PriorityScheduler()), "cpu-priority");
+        content.add(new DiskPanel(new FcfsDiskScheduler()), "disk-fcfs");
+        content.add(new DiskPanel(new LookScheduler()), "disk-look");
+
+        JPanel root = new JPanel(new BorderLayout());
+        root.add(buildTopBar(), BorderLayout.NORTH);
+        root.add(content, BorderLayout.CENTER);
         setContentPane(root);
 
-        setMinimumSize(new Dimension(800, 600));
-        setSize(1050, 760);
+        show(DASHBOARD, DASHBOARD_TITLE);
+
+        setMinimumSize(new Dimension(900, 640));
+        setSize(1180, 800);
         setLocationRelativeTo(null);
     }
 
-    private JPanel buildMenu() {
-        JLabel title = new JLabel("CPU and Disk Scheduling Simulator", SwingConstants.CENTER);
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 24f));
-        JLabel subtitle = new JLabel("ICS26012 - Group 04", SwingConstants.CENTER);
+    private JComponent buildTopBar() {
+        back.addActionListener(e -> show(DASHBOARD, DASHBOARD_TITLE));
 
-        JPanel cpu = new JPanel(new GridLayout(0, 1, 10, 10));
-        cpu.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder("CPU Scheduling"),
-                BorderFactory.createEmptyBorder(10, 15, 15, 15)));
-        cpu.add(cpuButton(new FcfsCpuScheduler()));
-        cpu.add(cpuButton(new PriorityScheduler()));
+        // BorderLayout skips the gap when Back is hidden, and keeps the title centered vertically.
+        JPanel left = new JPanel(new BorderLayout(14, 0));
+        left.setOpaque(false);
+        left.add(back, BorderLayout.WEST);
+        left.add(pageTitle, BorderLayout.CENTER);
 
-        JPanel disk = new JPanel(new GridLayout(0, 1, 10, 10));
-        disk.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder("Disk Scheduling"),
-                BorderFactory.createEmptyBorder(10, 15, 15, 15)));
-        disk.add(diskButton(new FcfsDiskScheduler()));
-        disk.add(diskButton(new LookScheduler()));
+        JPanel bar = new JPanel(new BorderLayout());
+        bar.setBackground(Theme.TOPBAR);
+        bar.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 6));
+        bar.setPreferredSize(new Dimension(0, 48));
+        bar.add(left, BorderLayout.WEST);
 
-        JPanel groups = new JPanel(new GridLayout(1, 2, 20, 0));
-        groups.add(cpu);
-        groups.add(disk);
+        JLabel close = Theme.label("\u00d7", Font.PLAIN, 26f, Color.WHITE);
+        close.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
+        close.setToolTipText("Exit");
+        close.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        close.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                System.exit(0);
+            }
 
-        JButton about = new JButton("About");
-        JButton exit = new JButton("Exit");
-        about.addActionListener(e -> new AboutDialog(this).setVisible(true));
-        exit.addActionListener(e -> System.exit(0));
-        JPanel bottom = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
-        bottom.add(about);
-        bottom.add(exit);
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                close.setForeground(Theme.RED);
+            }
 
-        JPanel header = new JPanel(new GridLayout(2, 1));
-        header.add(title);
-        header.add(subtitle);
-
-        JPanel center = new JPanel(new GridBagLayout());
-        center.add(groups);
-
-        JPanel menu = new JPanel(new BorderLayout(0, 30));
-        menu.setBorder(BorderFactory.createEmptyBorder(80, 40, 80, 40));
-        menu.add(header, BorderLayout.NORTH);
-        menu.add(center, BorderLayout.CENTER);
-        menu.add(bottom, BorderLayout.SOUTH);
-        return menu;
+            @Override
+            public void mouseExited(MouseEvent e) {
+                close.setForeground(Color.WHITE);
+            }
+        });
+        bar.add(close, BorderLayout.EAST);
+        return bar;
     }
 
-    private JButton cpuButton(CpuScheduler scheduler) {
-        JButton b = menuButton(scheduler.name());
-        b.addActionListener(e -> showScreen(new CpuPanel(scheduler, this::showMenu)));
-        return b;
+    private JComponent buildDashboard() {
+        JPanel grid = new JPanel(new GridLayout(2, 3, 28, 28));
+        grid.setOpaque(false);
+        grid.add(tile("CPU \u00b7 FCFS", Theme.ORANGE, "FCFS",
+                "Non-preemptive \u00b7 runs in arrival order",
+                () -> show("cpu-fcfs", "CPU Scheduling \u2013 FCFS (Non-preemptive)")));
+        grid.add(tile("CPU \u00b7 Priority", Theme.BLUE, "Priority",
+                "Preemptive \u00b7 lower number runs first",
+                () -> show("cpu-priority", "CPU Scheduling \u2013 Priority (Preemptive)")));
+        grid.add(tile("Disk \u00b7 FCFS", Theme.GREEN, "FCFS",
+                "Serves requests in arrival order",
+                () -> show("disk-fcfs", "Disk Scheduling \u2013 FCFS")));
+        grid.add(tile("Disk \u00b7 LOOK", Theme.SLATE, "LOOK",
+                "Sweeps, reversing at the last request",
+                () -> show("disk-look", "Disk Scheduling \u2013 LOOK")));
+        grid.add(tile("About", Theme.YELLOW, "Group 04", "ICS26012 team and roles",
+                () -> new AboutDialog(this).setVisible(true)));
+        grid.add(tile("Exit", Theme.PURPLE, "Quit", "Close the simulator", () -> System.exit(0)));
+
+        JPanel heading = new JPanel();
+        heading.setOpaque(false);
+        heading.setLayout(new BoxLayout(heading, BoxLayout.Y_AXIS));
+        heading.add(Theme.label("CPU and Disk Scheduling Simulator", Font.PLAIN, 22f, Theme.TEXT));
+        heading.add(Box.createVerticalStrut(4));
+        heading.add(Theme.label("Pick an algorithm to enter a workload and see how it is scheduled.",
+                Font.PLAIN, 13f, Theme.MUTED));
+
+        JPanel top = new JPanel(new BorderLayout(0, 26));
+        top.setOpaque(false);
+        top.add(heading, BorderLayout.NORTH);
+        top.add(grid, BorderLayout.CENTER);
+
+        JPanel page = new JPanel(new BorderLayout());
+        page.setBorder(BorderFactory.createEmptyBorder(28, 30, 28, 30));
+        page.add(top, BorderLayout.NORTH);
+        return page;
     }
 
-    private JButton diskButton(DiskScheduler scheduler) {
-        JButton b = menuButton(scheduler.name());
-        b.addActionListener(e -> showScreen(new DiskPanel(scheduler, this::showMenu)));
-        return b;
+    private static Theme.StatTile tile(String caption, Color color, String value, String detail,
+            Runnable action) {
+        Theme.StatTile t = new Theme.StatTile(caption, color).onClick(action);
+        t.set(value, detail);
+        t.setPreferredSize(new Dimension(230, 130));
+        return t;
     }
 
-    private JButton menuButton(String text) {
-        JButton b = new JButton(text);
-        b.setPreferredSize(new Dimension(260, 50));
-        b.setFont(b.getFont().deriveFont(15f));
-        return b;
-    }
-
-    private void showScreen(JComponent screen) {
-        if (currentScreen != null) {
-            root.remove(currentScreen);
-        }
-        currentScreen = screen;
-        root.add(screen, "work");
-        cards.show(root, "work");
-    }
-
-    private void showMenu() {
-        cards.show(root, "menu");
+    private void show(String card, String title) {
+        cards.show(content, card);
+        pageTitle.setText(title);
+        back.setVisible(!DASHBOARD.equals(card));
     }
 }

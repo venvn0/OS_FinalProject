@@ -4,7 +4,9 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GridLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -20,6 +22,7 @@ import javax.swing.table.DefaultTableModel;
 import model.Direction;
 import model.DiskResult;
 import scheduler.DiskScheduler;
+import ui.Theme;
 import vergara.InputValidator;
 import vergara.SampleData;
 
@@ -34,59 +37,92 @@ public class DiskPanel extends JPanel {
     private final JTextField sizeField = new JTextField(DEFAULT_SIZE, 6);
     private final JComboBox<Direction> directionBox = new JComboBox<>(Direction.values());
 
-    private final JTextArea summary = new JTextArea(7, 30);
+    private final Theme.StatTile totalTile = new Theme.StatTile("Total Head Movement", Theme.ORANGE);
+    private final Theme.StatTile averageTile = new Theme.StatTile("Average Seek Distance", Theme.BLUE);
+    private final Theme.StatTile countTile = new Theme.StatTile("Requests Served", Theme.GREEN);
+    private final JTextArea sequence = new JTextArea(2, 30);
     private final DefaultTableModel stepModel;
     private final HeadPathPanel headPath = new HeadPathPanel();
 
-    public DiskPanel(DiskScheduler scheduler, Runnable onBack) {
+    public DiskPanel(DiskScheduler scheduler) {
         this.scheduler = scheduler;
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        setLayout(new BorderLayout());
 
-        JLabel title = new JLabel("Disk Scheduling: " + scheduler.name());
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 18f));
+        // ---- inputs
+        for (JTextField f : new JTextField[] {requestsField, headField, sizeField}) {
+            Theme.styleInput(f);
+        }
+        requestsField.setToolTipText("Cylinder numbers separated by commas, e.g. 98, 183, 37");
+        directionBox.setPreferredSize(new Dimension(90, 30));
 
-        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        row1.add(new JLabel("Request queue (comma-separated):"));
-        row1.add(requestsField);
-
-        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        row2.add(new JLabel("Initial head position:"));
-        row2.add(headField);
-        row2.add(new JLabel("   Disk size N (cylinders 0 to N-1):"));
-        row2.add(sizeField);
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setOpaque(false);
+        GridBagConstraints c = new GridBagConstraints();
+        c.anchor = GridBagConstraints.WEST;
+        c.insets = new Insets(0, 0, 4, 12);
+        c.gridy = 0;
+        c.gridx = 0;
+        form.add(caption("Request queue (comma-separated)"), c);
+        c.gridx = 1;
+        form.add(caption("Initial head"), c);
+        c.gridx = 2;
+        form.add(caption("Disk size N (0 to N-1)"), c);
         if (scheduler.usesDirection()) {
-            row2.add(new JLabel("   Direction:"));
-            row2.add(directionBox);
+            c.gridx = 3;
+            form.add(caption("Direction"), c);
         }
 
-        JButton run = new JButton("Run");
-        JButton sample = new JButton("Load Sample Data");
-        JButton reset = new JButton("Reset/Clear");
-        JButton back = new JButton("Back to Menu");
+        c.gridy = 1;
+        c.insets = new Insets(0, 0, 0, 12);
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.gridx = 0;
+        c.weightx = 1;
+        form.add(requestsField, c);
+        c.weightx = 0;
+        c.gridx = 1;
+        form.add(headField, c);
+        c.gridx = 2;
+        form.add(sizeField, c);
+        if (scheduler.usesDirection()) {
+            c.gridx = 3;
+            form.add(directionBox, c);
+        }
+
+        JButton run = Theme.button("Run", Theme.Kind.PRIMARY);
+        JButton sample = Theme.button("Load Sample Data", Theme.Kind.SECONDARY);
+        JButton reset = Theme.button("Reset", Theme.Kind.SECONDARY);
         run.addActionListener(e -> run());
         sample.addActionListener(e -> loadSample());
         reset.addActionListener(e -> reset());
-        back.addActionListener(e -> onBack.run());
-        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        row3.add(run);
-        row3.add(sample);
-        row3.add(reset);
-        row3.add(back);
+        requestsField.addActionListener(e -> run());
+        headField.addActionListener(e -> run());
+        sizeField.addActionListener(e -> run());
 
-        JPanel top = new JPanel(new GridLayout(0, 1));
-        top.add(title);
-        top.add(row1);
-        top.add(row2);
-        top.add(row3);
-        add(top, BorderLayout.NORTH);
+        JPanel buttons = Theme.toolbar(FlowLayout.RIGHT);
+        buttons.add(sample);
+        buttons.add(reset);
+        buttons.add(run);
+        c.gridx = 4;
+        c.gridy = 1;
+        c.fill = GridBagConstraints.NONE;
+        c.insets = new Insets(0, 4, 0, 0);
+        form.add(buttons, c);
 
-        summary.setEditable(false);
-        summary.setLineWrap(true);
-        summary.setWrapStyleWord(true);
-        summary.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-        JScrollPane summaryScroll = new JScrollPane(summary);
-        summaryScroll.setBorder(BorderFactory.createTitledBorder("Summary"));
+        Theme.Card inputCard = new Theme.Card(null, form);
+
+        JPanel top = new JPanel(new BorderLayout(0, 12));
+        top.setOpaque(false);
+        top.add(inputCard, BorderLayout.NORTH);
+        top.add(Theme.tileRow(totalTile, averageTile, countTile), BorderLayout.CENTER);
+
+        // ---- seek sequence + steps
+        sequence.setEditable(false);
+        sequence.setLineWrap(true);
+        sequence.setWrapStyleWord(true);
+        sequence.setOpaque(false);
+        sequence.setFont(Theme.font(Font.PLAIN, 13f));
+        sequence.setForeground(Theme.TEXT);
+        sequence.setBorder(null);
 
         stepModel = new DefaultTableModel(new Object[] {"Step", "From", "To", "Movement"}, 0) {
             @Override
@@ -94,22 +130,40 @@ public class DiskPanel extends JPanel {
                 return false;
             }
         };
-        JScrollPane stepScroll = new JScrollPane(new JTable(stepModel));
-        stepScroll.setBorder(BorderFactory.createTitledBorder("Steps"));
+        JTable steps = new JTable(stepModel);
+        Theme.styleTable(steps);
 
-        JPanel left = new JPanel(new BorderLayout(5, 5));
-        left.add(summaryScroll, BorderLayout.NORTH);
-        left.add(stepScroll, BorderLayout.CENTER);
+        JPanel left = new JPanel(new BorderLayout(0, 12));
+        left.setOpaque(false);
+        left.add(new Theme.Card("Seek Sequence", sequence), BorderLayout.NORTH);
+        left.add(new Theme.Card("Steps", Theme.scroll(steps)), BorderLayout.CENTER);
 
         JScrollPane graphScroll = new JScrollPane(headPath);
-        graphScroll.setBorder(BorderFactory.createTitledBorder("Head Movement"));
+        graphScroll.setBorder(null);
+        graphScroll.getViewport().setBackground(Theme.SURFACE);
+        graphScroll.getVerticalScrollBar().setUnitIncrement(16);
+        Theme.Card graphCard = new Theme.Card("Head Movement", graphScroll);
 
-        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, graphScroll);
-        split.setResizeWeight(0.4);
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, graphCard);
+        split.setResizeWeight(0.38);
+        split.setDividerSize(12);
+        split.setOpaque(false);
+        split.setBorder(null);
         left.setMinimumSize(new Dimension(300, 100));
-        add(split, BorderLayout.CENTER);
+        graphCard.setMinimumSize(new Dimension(320, 100));
+
+        JPanel body = new JPanel(new BorderLayout(0, 12));
+        body.setBorder(BorderFactory.createEmptyBorder(14, 16, 16, 16));
+        body.add(top, BorderLayout.NORTH);
+        body.add(split, BorderLayout.CENTER);
+        add(body, BorderLayout.CENTER);
 
         directionBox.setSelectedItem(Direction.UP);
+        clearOutput();
+    }
+
+    private static JLabel caption(String text) {
+        return Theme.label(text, Font.BOLD, 12f, Theme.MUTED);
     }
 
     private void run() {
@@ -138,15 +192,15 @@ public class DiskPanel extends JPanel {
         StringBuilder order = new StringBuilder().append(from);
         for (int i = 0; i < seq.length; i++) {
             stepModel.addRow(new Object[] {i + 1, from, seq[i], moves[i]});
-            order.append(" -> ").append(seq[i]);
+            order.append("  \u2192  ").append(seq[i]);
             from = seq[i];
         }
 
-        summary.setText("Seek sequence: " + order + "\n\n"
-                + "Total head movement   = " + result.getTotalMovement() + " cylinders\n"
-                + String.format("Average seek distance = %d / %d = %.2f",
-                        result.getTotalMovement(), seq.length, result.getAverageSeek()));
-        summary.setCaretPosition(0);
+        sequence.setText(order.toString());
+        totalTile.set(result.getTotalMovement() + " cyl", "sum of all movements");
+        averageTile.set(String.format("%.2f", result.getAverageSeek()),
+                String.format("%d / %d", result.getTotalMovement(), seq.length));
+        countTile.set(String.valueOf(seq.length), "start at cylinder " + result.getInitialHead());
 
         headPath.setResult(result, diskSize);
     }
@@ -168,7 +222,10 @@ public class DiskPanel extends JPanel {
     }
 
     private void clearOutput() {
-        summary.setText("");
+        sequence.setText("Press Run to see the order the head visits each cylinder.");
+        totalTile.clear();
+        averageTile.clear();
+        countTile.clear();
         stepModel.setRowCount(0);
         headPath.setResult(null, 200);
     }

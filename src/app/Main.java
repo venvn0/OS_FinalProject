@@ -2,16 +2,13 @@ package app;
 
 import escototo.MainMenu;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
+import ui.Theme;
 
 public class Main {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (Exception e) {
-            }
+            Theme.install();
             new MainMenu().setVisible(true);
         });
     }
