@@ -23,7 +23,6 @@ import ui.Theme;
 import vergara.PriorityScheduler;
 import villanueva.FcfsDiskScheduler;
 
-/** Main window: dark top bar, and either the dashboard or one simulator screen below it. */
 public class MainMenu extends JFrame {
 
     private static final String DASHBOARD = "dashboard";
@@ -38,7 +37,6 @@ public class MainMenu extends JFrame {
         super("Group 04 - CPU and Disk Scheduling Simulator");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        // Each screen is built once, so inputs survive going back to the dashboard.
         content.add(buildDashboard(), DASHBOARD);
         content.add(new CpuPanel(new FcfsCpuScheduler()), "cpu-fcfs");
         content.add(new CpuPanel(new PriorityScheduler()), "cpu-priority");
@@ -60,7 +58,6 @@ public class MainMenu extends JFrame {
     private JComponent buildTopBar() {
         back.addActionListener(e -> show(DASHBOARD, DASHBOARD_TITLE));
 
-        // BorderLayout skips the gap when Back is hidden, and keeps the title centered vertically.
         JPanel left = new JPanel(new BorderLayout(14, 0));
         left.setOpaque(false);
         left.add(back, BorderLayout.WEST);

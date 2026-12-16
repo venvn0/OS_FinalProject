@@ -2,3 +2,4 @@ out/
 *.jar
 manifest.txt
 sources.txt
+dist/

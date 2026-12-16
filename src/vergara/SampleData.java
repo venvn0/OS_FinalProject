@@ -32,13 +32,11 @@ public class SampleData {
         }
     }
 
-    /** Random CPU rows: PID, arrival, burst (and priority when usesPriority). */
     public static String[][] cpuRows(boolean usesPriority) {
         int n = between(MIN_SAMPLE_PROCESSES, MAX_SAMPLE_PROCESSES);
         String[][] rows = new String[n][usesPriority ? 4 : 3];
         for (int i = 0; i < n; i++) {
             rows[i][0] = String.valueOf(i + 1);
-            // First process arrives at 0 so the CPU does not start idle.
             rows[i][1] = String.valueOf(i == 0 ? 0 : between(0, MAX_ARRIVAL));
             rows[i][2] = String.valueOf(between(1, MAX_BURST));
             if (usesPriority) {
@@ -48,7 +46,6 @@ public class SampleData {
         return rows;
     }
 
-    /** Random disk request queue, head position and direction on a 200-cylinder disk. */
     public static DiskSample disk() {
         int count = between(MIN_SAMPLE_REQUESTS, MAX_SAMPLE_REQUESTS);
         StringJoiner requests = new StringJoiner(", ");

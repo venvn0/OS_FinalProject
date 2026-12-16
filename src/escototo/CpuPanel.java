@@ -55,7 +55,6 @@ public class CpuPanel extends JPanel {
         this.usesPriority = scheduler.usesPriority();
         setLayout(new BorderLayout());
 
-        // ---- toolbar
         countSpinner = new JSpinner(new SpinnerNumberModel(DEFAULT_PROCESSES,
                 InputValidator.MIN_PROCESSES, InputValidator.MAX_PROCESSES, 1));
         countSpinner.addChangeListener(e -> resizeTable((Integer) countSpinner.getValue()));
@@ -85,7 +84,6 @@ public class CpuPanel extends JPanel {
                 BorderFactory.createLineBorder(Theme.BORDER),
                 BorderFactory.createEmptyBorder(8, 4, 8, 4)));
 
-        // ---- input table
         List<String> inputColumns = new ArrayList<>(List.of("PID", "Arrival Time", "Burst Time"));
         if (usesPriority) {
             inputColumns.add("Priority");
@@ -100,7 +98,6 @@ public class CpuPanel extends JPanel {
         Theme.Card inputCard = new Theme.Card("Processes", Theme.scroll(inputTable));
         inputCard.add(Theme.label(hint, Font.PLAIN, 12f, Theme.MUTED), BorderLayout.SOUTH);
 
-        // ---- results table
         List<String> resultColumns = new ArrayList<>(List.of("PID", "Arrival", "Burst"));
         if (usesPriority) {
             resultColumns.add("Priority");
@@ -127,7 +124,6 @@ public class CpuPanel extends JPanel {
         inputCard.setPreferredSize(new Dimension(usesPriority ? 340 : 290, 260));
         resultCard.setPreferredSize(new Dimension(760, 260));
 
-        // ---- gantt + metrics
         JScrollPane ganttScroll = new JScrollPane(gantt,
                 JScrollPane.VERTICAL_SCROLLBAR_NEVER, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         ganttScroll.setBorder(null);
@@ -257,7 +253,6 @@ public class CpuPanel extends JPanel {
         }
     }
 
-    /** Shows the PID with a dot in the same color as its Gantt chart block. */
     private static class PidRenderer extends DefaultTableCellRenderer {
         private Color dot;
 

@@ -48,7 +48,6 @@ public class DiskPanel extends JPanel {
         this.scheduler = scheduler;
         setLayout(new BorderLayout());
 
-        // ---- inputs
         for (JTextField f : new JTextField[] {requestsField, headField, sizeField}) {
             Theme.styleInput(f);
         }
@@ -115,7 +114,6 @@ public class DiskPanel extends JPanel {
         top.add(inputCard, BorderLayout.NORTH);
         top.add(Theme.tileRow(totalTile, averageTile, countTile), BorderLayout.CENTER);
 
-        // ---- seek sequence + steps
         sequence.setEditable(false);
         sequence.setLineWrap(true);
         sequence.setWrapStyleWord(true);

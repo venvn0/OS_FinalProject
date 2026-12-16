@@ -15,7 +15,6 @@ import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import ui.Theme;
 
-/** Team dialog, styled like a login card: green frame, gray title band, white body. */
 public class AboutDialog extends JDialog {
 
     private static final String[][] MEMBERS = {

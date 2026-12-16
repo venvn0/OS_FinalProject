@@ -54,7 +54,6 @@ public class HeadPathPanel extends JPanel {
         return LEFT + (int) Math.round((double) cylinder * width / (diskSize - 1));
     }
 
-    /** Round tick values (multiples of 1, 2 or 5 x 10^k) plus the last cylinder. */
     private static List<Integer> ticks(int max) {
         double raw = Math.max(1, max / (double) TICKS);
         double pow = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -88,7 +87,6 @@ public class HeadPathPanel extends JPanel {
         int bottom = AXIS_Y + ROW * (seq.length + 1) + 8;
         int max = diskSize - 1;
 
-        // Axis with tick labels and faint vertical gridlines.
         g.setFont(AXIS_FONT);
         FontMetrics fm = g.getFontMetrics();
         BasicStroke dashed = new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER,
@@ -115,14 +113,12 @@ public class HeadPathPanel extends JPanel {
             ys[i + 1] = AXIS_Y + ROW * (i + 2);
         }
 
-        // Step numbers in the left gutter.
         for (int i = 0; i < xs.length; i++) {
             String s = (i == 0) ? "start" : String.valueOf(i);
             g.setColor(Theme.MUTED);
             g.drawString(s, LEFT - 14 - fm.stringWidth(s), ys[i] + fm.getAscent() / 2 - 1);
         }
 
-        // Soft fill under the path, then the path itself.
         Path2D path = new Path2D.Double();
         path.moveTo(xs[0], ys[0]);
         for (int i = 1; i < xs.length; i++) {

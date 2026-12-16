@@ -39,17 +39,11 @@ import javax.swing.border.Border;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 
-/**
- * Shared colors, fonts and styled components. Flat "metro" style in dark mode: near-black top bar,
- * white content, square corners, and solid colored tiles.
- */
 public final class Theme {
 
-    // Chrome
     public static final Color TOPBAR = new Color(0x111111);
     public static final Color RED = new Color(0xE02424);
 
-    // Content
     public static final Color BG = new Color(0x1A1A1A);
     public static final Color SURFACE = new Color(0x242424);
     public static final Color SURFACE_ALT = new Color(0x2A2A2A);
@@ -61,7 +55,6 @@ public final class Theme {
     public static final Color TABLE_HEADER = new Color(0x333333);
     public static final Color SELECTION = new Color(0x2B3A7A);
 
-    // Tile colors
     public static final Color ORANGE = new Color(0xD35400);
     public static final Color BLUE = new Color(0x4A76BC);
     public static final Color GREEN = new Color(0x2E9E7B);
@@ -69,7 +62,6 @@ public final class Theme {
     public static final Color YELLOW = new Color(0xF1C40F);
     public static final Color PURPLE = new Color(0x8E44AD);
 
-    // Accents
     public static final Color BUTTON = new Color(0x3448F0);
     public static final Color CPU_ACCENT = BUTTON;
     public static final Color DISK_ACCENT = GREEN;
@@ -77,7 +69,6 @@ public final class Theme {
     public static final Color LOGIN_GREEN = new Color(0x1F6F45);
     public static final Color LOGIN_GRAY = new Color(0x333333);
 
-    /** Fills for process blocks in the Gantt chart. */
     private static final Color[] PALETTE = {
         ORANGE, BLUE, GREEN, PURPLE, YELLOW, SLATE,
         new Color(0xC0392B), new Color(0x16A085), new Color(0xE67E22), new Color(0x2C3E50),
@@ -104,18 +95,12 @@ public final class Theme {
         return new Font(FAMILY, style, Math.round(size)).deriveFont(size);
     }
 
-    /**
-     * Call once before any window is built. Uses the cross-platform Metal look and feel with a
-     * dark color theme, because the Windows look ignores custom colors on scrollbars, spinners
-     * and combo boxes.
-     */
     public static void install() {
         MetalLookAndFeel.setCurrentTheme(new DarkMetalTheme());
         UIManager.put("swing.boldMetal", Boolean.FALSE);
         try {
             UIManager.setLookAndFeel(new MetalLookAndFeel());
         } catch (Exception e) {
-            // Fall back to whatever look and feel is active; colors below still apply.
         }
 
         Font base = font(Font.PLAIN, 13f);
@@ -148,7 +133,6 @@ public final class Theme {
         UIManager.put("SplitPane.border", BorderFactory.createEmptyBorder());
     }
 
-    /** Dark colors for the Metal look and feel (spinners, combo boxes, dialogs, text fields). */
     private static class DarkMetalTheme extends DefaultMetalTheme {
         @Override
         public String getName() {
@@ -196,7 +180,6 @@ public final class Theme {
         }
     }
 
-    /** Thin, flat scrollbar with no arrow buttons. */
     public static class FlatScrollBarUI extends BasicScrollBarUI {
         public static ComponentUI createUI(JComponent c) {
             return new FlatScrollBarUI();
@@ -254,7 +237,6 @@ public final class Theme {
         return PALETTE[Math.floorMod(pid - 1, PALETTE.length)];
     }
 
-    /** Black or white, whichever reads better on the given fill. */
     public static Color textOn(Color fill) {
         double lum = 0.299 * fill.getRed() + 0.587 * fill.getGreen() + 0.114 * fill.getBlue();
         return lum > 170 ? new Color(0x1A1A1A) : Color.WHITE;
@@ -289,7 +271,6 @@ public final class Theme {
         return l;
     }
 
-    // ----------------------------------------------------------------- buttons
 
     public enum Kind { PRIMARY, SECONDARY, DARK }
 
@@ -297,7 +278,6 @@ public final class Theme {
         return new FlatButton(text, kind);
     }
 
-    /** A flat, square button that looks the same under every look and feel. */
     public static class FlatButton extends JButton {
         private final Kind kind;
 
@@ -339,9 +319,7 @@ public final class Theme {
         }
     }
 
-    // ------------------------------------------------------------------- cards
 
-    /** Flat white panel with a thin border and an optional title. */
     public static class Card extends JPanel {
         public Card(String title, JComponent content) {
             super(new BorderLayout(0, 8));
@@ -365,12 +343,7 @@ public final class Theme {
         return s;
     }
 
-    // ------------------------------------------------------------------- tiles
 
-    /**
-     * Solid colored tile: a lighter strip with the caption, then a large centered value and a
-     * small line of text underneath. Used for metrics and for the dashboard shortcuts.
-     */
     public static class StatTile extends JPanel {
         private final Color base;
         private final JLabel value;
@@ -417,7 +390,6 @@ public final class Theme {
             set("\u2014", null);
         }
 
-        /** Makes the whole tile a button that darkens on hover. */
         public StatTile onClick(Runnable action) {
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             MouseAdapter m = new MouseAdapter() {
@@ -466,7 +438,6 @@ public final class Theme {
         return p;
     }
 
-    // ------------------------------------------------------------------ tables
 
     public static void styleTable(JTable table) {
         table.setRowHeight(26);
@@ -518,7 +489,6 @@ public final class Theme {
         });
     }
 
-    /** Gives a text field a thin square border that turns blue while focused. */
     public static void styleInput(JComponent field) {
         field.setBorder(BorderFactory.createCompoundBorder(new AbstractBorder() {
             @Override
